@@ -322,7 +322,7 @@ function init(data) {
 /* ---------- Giao diện ---------- */
 function render() {
   const P = C.phieu;
-  let h = `<section class="card" id="s-who"><div class="hd"><span class="no">1</span><h2>Đồng chí là ai?<small>Chạm vào tên của mình</small></h2></div>
+  let h = `<section class="card" id="s-who"><div class="hd"><span class="no">1</span><h2>Kính mời đồng chí chọn đúng tên mình<small>Chạm vào ô có họ tên, chức vụ của đồng chí</small></h2></div>
   <div class="people" id="people">${C.members.map((m, i) => `<button type="button" class="person" aria-pressed="false" data-i="${i}"><span class="av">${esc(initials(m[0]))}</span><div><span>${esc(m[0])}</span><em>${esc(m[1])}</em></div></button>`).join('')}</div>
   <button type="button" class="change" id="change">Chọn lại tên</button></section>`;
   P.forEach((p, k) => {
