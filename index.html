@@ -22,7 +22,7 @@ B. LƯU Ý
    noiDung sau khi đã có người gửi phiếu.
  - Sau khi sửa trên GitHub, trang có thể mất vài phút mới cập nhật.
  - Trang ai có link cũng mở được, ai cũng chọn được tên bất kỳ; phiếu có ghi
-   họ tên và chữ ký. Không dùng cho nội dung mật hoặc biểu quyết phiếu kín.
+   họ tên, không có chữ ký. Không dùng cho nội dung mật hoặc biểu quyết phiếu kín.
 
 C. GHI KẾT QUẢ VÀO GOOGLE SHEET (không bắt buộc)
  1. Tạo Google Form có 06 câu hỏi "Trả lời ngắn"/"Đoạn", không giới hạn đăng nhập:
@@ -266,7 +266,7 @@ body.has-bar{padding-bottom:90px}
       </div>
       <div class="sharehelp" id="sharehelp" hidden><b id="copyok">✅ Đã sao chép phiếu.</b>
         <ol><li>Thoát trang này, mở <b>nhóm Zalo BTV Đảng ủy xã</b>.</li><li>Nhấn giữ vào ô nhập tin nhắn → chọn <b>Dán</b> → bấm <b>Gửi</b>.</li></ol>
-        <p style="margin:8px 0 4px">Tin nhắn gồm kết quả ý kiến và đường link mở <b>phiếu đầy đủ có chữ ký</b>:</p>
+        <p style="margin:8px 0 4px">Tin nhắn gồm kết quả ý kiến và đường link mở <b>phiếu đầy đủ</b>:</p>
         <textarea id="copybox" readonly rows="5" style="font-size:13px"></textarea>
         <button type="button" id="recopy" class="recopy">Sao chép lại</button>
         <p style="margin:8px 0 0;font-size:14px">Hoặc nhấn giữ vào ảnh phiếu bên dưới → <b>Lưu ảnh</b> rồi gửi vào nhóm.</p></div>
@@ -314,7 +314,7 @@ function init(data) {
   if (c.SDT_HO_TRO) { $('#call').href = 'tel:' + c.SDT_HO_TRO.replace(/\s/g, ''); $('#call').textContent = 'Gọi ' + c.SDT_HO_TRO.replace(/(\d{4})(\d{3})(\d+)/, '$1 $2 $3'); }
   if (location.hash.indexOf('#p=') === 0) { viewMode(location.hash); return; }
   if ((c.TRANG_THAI || '').toUpperCase() !== 'MO') { $('#app').innerHTML = '<div class="card closed"><h2>Đợt lấy ý kiến đã kết thúc</h2><p>Trang không còn nhận phiếu. Đồng chí cần hỗ trợ vui lòng liên hệ theo số bên dưới.</p></div>'; return; }
-  total = C.phieu.reduce((a, p) => a + p.noiDung.length, 0) + 2;
+  total = C.phieu.reduce((a, p) => a + p.noiDung.length, 0) + 1;
   C.phieu.forEach((p) => { ans[p.so] = { ans: p.noiDung.map(() => null), other: '' }; });
   render();
 }
@@ -333,12 +333,10 @@ function render() {
       <button type="button" class="n" aria-pressed="false" data-p="${esc(p.so)}" data-i="${i}" data-v="0"><span class="ic">✕</span>Không đồng ý</button></div></div>`).join('')}
     <details class="other"><summary>＋ Ý kiến khác (nếu có)</summary><textarea data-other="${esc(p.so)}" maxlength="800" placeholder="Nhập ý kiến khác…"></textarea></details></section>`;
   });
-  h += `<section class="card" id="s-sig"><div class="hd"><span class="no">${P.length + 2}</span><h2>Ký tên<small>Dùng ngón tay ký vào khung trắng</small></h2></div>
-  <div class="sig" id="sigbox"><div class="base"></div><canvas id="sig"></canvas><div class="hint" id="sighint">Ký vào đây</div></div>
-  <div class="tools"><span>Chữ ký được in lên phiếu</span><button type="button" id="clr">Ký lại</button></div></section>
-  <div class="submit"><button class="go" id="go" type="button">Hoàn thành &amp; tạo phiếu</button><div class="msg" id="msg" role="alert"></div></div>`;
+  h += `<section class="card" id="s-ok"><div class="hd"><span class="no">${P.length + 2}</span><h2>Xác nhận<small id="oktxt">Bấm nút bên dưới để xác nhận ý kiến và xuất phiếu</small></h2></div>
+  <div class="submit"><button class="go" id="go" type="button">Xác nhận &amp; xuất phiếu</button><div class="msg" id="msg" role="alert"></div></div></section>`;
   $('#app').innerHTML = h; $('#prog').hidden = false;
-  bind(); sigInit(); progress();
+  bind(); progress();
 }
 function bind() {
   $('#people').addEventListener('click', (e) => {
@@ -364,10 +362,12 @@ function setAns(p, i, v) {
   progress();
 }
 function progress() {
-  let n = (who !== null ? 1 : 0) + (sigDrawn ? 1 : 0);
+  let n = (who !== null ? 1 : 0);
   Object.values(ans).forEach((a) => a.ans.forEach((x) => { if (x !== null) n++; }));
   $('#barfill').style.width = (100 * n / total) + '%';
-  $('#progtxt').textContent = n === total ? 'Sẵn sàng gửi' : `${n}/${total} bước`;
+  $('#oktxt').textContent = who === null ? 'Bấm nút bên dưới để xác nhận ý kiến và xuất phiếu' : `Đồng chí ${C.members[who][0]} bấm nút bên dưới để xác nhận các ý kiến trên là của mình và xuất phiếu`;
+  if (n === total) $('#msg').textContent = '';
+  $('#progtxt').textContent = n === total ? 'Mời xác nhận' : `${n}/${total} bước`;
 }
 
 /* ---------- Chữ ký ---------- */
@@ -446,8 +446,8 @@ function drawPhieu(p, a, member, sig, stamp) {
   y = para(c, [{ t: 'Đề nghị các đồng chí gửi Phiếu về ' + (cf.NOI_NHAN_PHIEU || '') + ' tổng hợp' }, { t: (cf.HAN_GUI || '') + '.', b: true }], ML, y, TW, { size: 14, lh: PT(18), indent: 59 }).y;
   const sxc = ML + TW * 0.75; y += PT(10);
   line(c, [{ t: 'NGƯỜI CHO Ý KIẾN', b: true }], sxc, y, 14); y += PT(16);
-  line(c, [{ t: '(Ký, ghi rõ họ tên)', i: true }], sxc, y, 14); y += PT(6);
-  const boxH = 130, boxW = 360;
+  line(c, [{ t: sig ? '(Ký, ghi rõ họ tên)' : '(Đã xác nhận trên phiếu điện tử)', i: true }], sxc, y, 14); y += PT(6);
+  const boxH = sig ? 130 : 24, boxW = 360;
   if (sig) { const k = Math.min(boxW / sig.width, boxH / sig.height, 1.6), w = sig.width * k, h = sig.height * k; c.drawImage(sig, sxc - w / 2, y + (boxH - h) / 2, w, h); }
   y += boxH + PT(14); line(c, [{ t: member, b: true }], sxc, y, 14);
   c.fillStyle = '#555'; y = para(c, [{ t: stamp, i: true }], ML, y + PT(26), TW, { size: 10, lh: PT(13), align: 'left' }).y;
@@ -489,7 +489,7 @@ async function viewMode(hash) {
     const parts = hash.slice(3).split('.'), P = JSON.parse(u8d(ub64(parts[0]))), m = C.members[P.w];
     if (!m) throw new Error('x');
     const A = {}; C.phieu.forEach((p, i) => { A[p.so] = { ans: String(P.a[i] || '').split(''), other: (P.o && P.o[i]) || '' }; });
-    const t = new Date(P.t), stamp = `Phiếu điện tử do đồng chí ${m[0]} (${m[1]}) lập lúc ${fmtTime(t)}.`;
+    const t = new Date(P.t), stamp = `Phiếu điện tử do đồng chí ${m[0]} (${m[1]}) ${parts[1] ? 'lập' : 'xác nhận'} lúc ${fmtTime(t)}.`;
     $('#vt').textContent = 'Phiếu lấy ý kiến của đồng chí ' + m[0];
     $('#vp').textContent = m[1] + ' · lập lúc ' + fmtTime(t);
     if (P.d !== C.cfg.MA_DOT) { $('#vwarn').hidden = false; $('#vwarn').textContent = 'Lưu ý: phiếu này thuộc đợt lấy ý kiến khác (' + P.d + '), nội dung hiển thị theo đợt hiện hành.'; }
@@ -508,16 +508,15 @@ async function finish() {
   let first = null; const mark = (el) => { el.classList.add('miss'); if (!first) first = el; };
   if (who === null) mark($('#s-who'));
   C.phieu.forEach((p) => ans[p.so].ans.forEach((v, i) => { if (v === null) mark($(`#q-${CSS.escape(p.so)}-${i}`)); }));
-  if (!sigDrawn) mark($('#sigbox'));
   if (first) { $('#msg').textContent = 'Còn mục chưa hoàn thành (viền đỏ).'; first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const go = $('#go'); go.disabled = true; go.textContent = 'Đang tạo phiếu…'; $('#msg').textContent = '';
   await loadFonts();
   const m = C.members[who], now = new Date();
-  const stamp = `Phiếu điện tử do đồng chí ${m[0]} (${m[1]}) lập lúc ${fmtTime(now)}.`;
+  const stamp = `Phiếu điện tử do đồng chí ${m[0]} (${m[1]}) xác nhận lúc ${fmtTime(now)}.`;
   const payload = { d: C.cfg.MA_DOT || '', w: who, a: C.phieu.map((p) => ans[p.so].ans.join('')), o: C.phieu.map((p) => ans[p.so].other.trim()), t: now.getTime(), r: Math.round(sigAR * 100) };
-  lastLink = location.origin + location.pathname + '#p=' + b64u(u8e(JSON.stringify(payload))) + '.' + packSig(strokes);
-  lastText = summaryText(m, ans) + '\nXem phiếu đầy đủ (có chữ ký):';
-  const sig = sigImage(), canv = buildPages(m, ans, sig, stamp);
+  lastLink = location.origin + location.pathname + '#p=' + b64u(u8e(JSON.stringify(payload))) ;
+  lastText = summaryText(m, ans) + '\nXem phiếu đầy đủ:';
+  const sig = null, canv = buildPages(m, ans, sig, stamp);
   // PDF
   const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
   canv.forEach((cv, i) => { if (i) pdf.addPage(); let w = 210, h = 210 * cv.height / cv.width; if (h > 297) { h = 297; w = 297 * cv.width / cv.height; } pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h); });
@@ -552,7 +551,7 @@ function send() {
 }
 function showDone(ok, r) {
   $('#app').style.display = 'none'; $('#prog').hidden = true; $('#done').style.display = 'block'; $('#sharebar').hidden = false; document.body.classList.add('has-bar');
-  const go = $('#go'); go.disabled = false; go.innerHTML = 'Hoàn thành &amp; tạo phiếu';
+  const go = $('#go'); go.disabled = false; go.innerHTML = 'Xác nhận &amp; xuất phiếu';
   if (ok) {
     $('#okt').textContent = r.noSheet ? 'Đã tạo phiếu' : 'Đã gửi ý kiến';
     $('#okp').textContent = r.noSheet ? `Phiếu của đồng chí ${C.members[who][0]} đã sẵn sàng. Vui lòng gửi phiếu vào nhóm Zalo.` : `Ý kiến của đồng chí ${C.members[who][0]} đã được gửi về bảng tổng hợp lúc ${r.time}. Vui lòng gửi phiếu vào nhóm Zalo.`;
